@@ -12,6 +12,11 @@
   <a href="https://zentered.co"><img alt="Semantic Release bagde" src="https://img.shields.io/badge/>-Zentered-lightgrey?style=flat"></a>
 </p>
 
+> [!WARNING] This Action is deprecated. It gets no new features. Published
+> versions stay available. If you still use it, pin the
+> [latest release](https://github.com/zentered/markdown-seo-check/releases/latest),
+> not the version in the example below.
+
 Validate markdown files with SEO best practices. Creates a pull request comment
 and fails if conditions are not met.
 

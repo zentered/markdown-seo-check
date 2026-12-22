@@ -71,3 +71,40 @@ test('check() should error on missing seo requirements', () => {
     ]
   })
 })
+
+test('check() works with JSON', () => {
+  const content = `---json
+{ "title": "hello", "description": "world", "slug": "hello" }
+---
+
+content`
+  const actual = check({ name: 'json.md', content })
+  expect(actual).toEqual({ file: 'json.md', ok: true })
+})
+
+test.each([
+  ['---', 'js'],
+  ['---', 'JS'],
+  ['---', ' javascript'],
+  ['---', 'JavaScript'],
+  ['+++', 'js'],
+  ['+++', 'JavaScript']
+])('check() rejects JavaScript frontmatter (%s%s)', (delimiter, language) => {
+  const content = `${delimiter}${language}
+{ title: 'hello', description: 'world', slug: 'hello' }
+${delimiter}
+
+content`
+  const run = () => check({ name: 'test.md', content })
+  // The second call guards against the gray-matter content cache.
+  expect(run).toThrow('JavaScript frontmatter is not supported')
+  expect(run).toThrow('JavaScript frontmatter is not supported')
+})
+
+test.each(['coffee', 'coffeescript', 'cson'])(
+  'check() rejects %s frontmatter',
+  (language) => {
+    const content = `---${language}\ntitle: 'hello'\n---\n`
+    expect(() => check({ name: 'test.md', content })).toThrow('not registered')
+  }
+)
