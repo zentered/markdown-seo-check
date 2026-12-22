@@ -2,6 +2,15 @@ import * as core from '@actions/core'
 import matter from 'gray-matter'
 import toml from 'toml'
 
+// gray-matter evaluates JavaScript frontmatter by default. The content comes
+// from a pull request, so it must never run.
+const engines = {
+  toml: toml.parse.bind(toml),
+  javascript: () => {
+    throw new Error('JavaScript frontmatter is not supported')
+  }
+}
+
 function fails(frontmatter, elem, condition) {
   if (!frontmatter.data[elem]) {
     return true
@@ -36,12 +45,10 @@ export default function check(file) {
     frontmatter = matter(file.content, {
       language: 'toml',
       delims: '+++',
-      engines: {
-        toml: toml.parse.bind(toml)
-      }
+      engines
     })
   } else {
-    frontmatter = matter(file.content)
+    frontmatter = matter(file.content, { engines })
   }
 
   if (
