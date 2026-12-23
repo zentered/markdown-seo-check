@@ -41,14 +41,23 @@ export default function check(file) {
   })
 
   let frontmatter
-  if (file.content.startsWith('+++')) {
-    frontmatter = matter(file.content, {
-      language: 'toml',
-      delims: '+++',
-      engines
-    })
-  } else {
-    frontmatter = matter(file.content, { engines })
+  try {
+    if (file.content.startsWith('+++')) {
+      frontmatter = matter(file.content, {
+        language: 'toml',
+        delims: '+++',
+        engines
+      })
+    } else {
+      frontmatter = matter(file.content, { engines })
+    }
+  } catch (error) {
+    // Report the file and go on, so one bad file does not hide the others.
+    return {
+      file: file.name,
+      ok: false,
+      parseError: error.message
+    }
   }
 
   if (

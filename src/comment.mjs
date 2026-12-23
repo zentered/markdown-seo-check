@@ -8,6 +8,11 @@ export default function comment(results) {
       })
       str += '\n\n'
     }
+    if (r.parseError) {
+      // The message can quote the file, so it goes to the workflow log only.
+      str +=
+        '\n- :small_red_triangle: The frontmatter could not be read. See the workflow log.\n\n'
+    }
   })
   return str.toString()
 }

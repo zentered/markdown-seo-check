@@ -95,16 +95,29 @@ test.each([
 ${delimiter}
 
 content`
-  const run = () => check({ name: 'test.md', content })
+  const expected = {
+    file: 'test.md',
+    ok: false,
+    parseError: 'JavaScript frontmatter is not supported'
+  }
   // The second call guards against the gray-matter content cache.
-  expect(run).toThrow('JavaScript frontmatter is not supported')
-  expect(run).toThrow('JavaScript frontmatter is not supported')
+  expect(check({ name: 'test.md', content })).toEqual(expected)
+  expect(check({ name: 'test.md', content })).toEqual(expected)
 })
 
 test.each(['coffee', 'coffeescript', 'cson'])(
   'check() rejects %s frontmatter',
   (language) => {
     const content = `---${language}\ntitle: 'hello'\n---\n`
-    expect(() => check({ name: 'test.md', content })).toThrow('not registered')
+    const actual = check({ name: 'test.md', content })
+    expect(actual).toMatchObject({ file: 'test.md', ok: false })
+    expect(actual.parseError).toContain('not registered')
   }
 )
+
+test('check() reports invalid YAML for the file', () => {
+  const content = `---\ntitle: 'hello\n---\n`
+  const actual = check({ name: 'bad.md', content })
+  expect(actual).toMatchObject({ file: 'bad.md', ok: false })
+  expect(actual.parseError).toBeTruthy()
+})
