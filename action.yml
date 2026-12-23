@@ -1,7 +1,7 @@
 branding:
   color: green
   icon: check-square
-description: 'Check markdown files '
+description: 'Deprecated. Check markdown files '
 inputs:
   includes:
     description: Glob to include specific files or folders

@@ -1,5 +1,12 @@
 # Markdown SEO Check
 
+> **Deprecated.** This action is deprecated and no longer maintained. The
+> repository is archived. No fixes or releases will follow. v1.1.6 and earlier
+> evaluate JavaScript frontmatter (`---js`) in the Markdown files they check.
+> This runs code from those files. v1.1.7 rejects JavaScript frontmatter. Do not
+> run the action on content you do not trust. Remove the action from your
+> workflows.
+
 <p align="center">
   <img src="res/markdowncheck.png">
 </p>
@@ -11,11 +18,6 @@
   <a href="https://semantic-release.gitbook.io/semantic-release/"><img alt="Semantic Release bagde" src="https://img.shields.io/badge/%20%20%F0%9F%93%A6%F0%9F%9A%80-semantic--release-e10079.svg"></a>
   <a href="https://zentered.co"><img alt="Semantic Release bagde" src="https://img.shields.io/badge/>-Zentered-lightgrey?style=flat"></a>
 </p>
-
-> **Deprecated.** This Action gets no new features. Published versions stay
-> available. v1.1.6 and earlier run JavaScript frontmatter from pull request
-> files. If you still use the Action, pin a later version from the
-> [releases](https://github.com/zentered/markdown-seo-check/releases).
 
 Validate markdown files with SEO best practices. Creates a pull request comment
 and fails if conditions are not met.
