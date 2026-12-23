@@ -12,6 +12,11 @@
   <a href="https://zentered.co"><img alt="Semantic Release bagde" src="https://img.shields.io/badge/>-Zentered-lightgrey?style=flat"></a>
 </p>
 
+> **Deprecated.** This Action gets no new features. Published versions stay
+> available. v1.1.6 and earlier run JavaScript frontmatter from pull request
+> files. If you still use the Action, pin a later version from the
+> [releases](https://github.com/zentered/markdown-seo-check/releases).
+
 Validate markdown files with SEO best practices. Creates a pull request comment
 and fails if conditions are not met.
 
@@ -49,7 +54,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Markdown SEO Check
-        uses: zentered/markdown-seo-check@v1.1.5
+        uses: zentered/markdown-seo-check@vX.Y.Z # a version later than v1.1.6
         with:
           max_title_length: 70
           max_description_length: 150

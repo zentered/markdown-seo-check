@@ -16,6 +16,10 @@ async function run() {
     }
     const results = files.map(checkMarkdownFile).filter((i) => i.file)
     const hasErrors = results.filter((r) => r.errors && r.errors.length > 0)
+    const unreadable = results.filter((r) => r.parseError)
+    for (const r of unreadable) {
+      core.error(`${r.file}: ${r.parseError}`)
+    }
     const message = comment(results)
     if (message && message.length > 0) {
       await octokit.rest.issues.createComment({
@@ -25,13 +29,15 @@ async function run() {
       })
     }
 
-    if (hasErrors && hasErrors.length > 0) {
+    if (hasErrors.length > 0) {
       for (const r of hasErrors) {
         const details = r.errors
           .map((e) => `${e.attribute}: ${e.actual} (expected ${e.expected})`)
           .join(', ')
         core.warning(`${r.file}: ${details}`)
       }
+    }
+    if (hasErrors.length > 0 || unreadable.length > 0) {
       core.setFailed('Check failed.')
     }
   } catch (error) {

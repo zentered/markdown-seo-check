@@ -47480,6 +47480,15 @@ var toml = __nccwpck_require__(2132);
 
 
 
+// gray-matter evaluates JavaScript frontmatter by default. The content comes
+// from a pull request, so it must never run.
+const engines = {
+  toml: toml.parse.bind(toml),
+  javascript: () => {
+    throw new Error('JavaScript frontmatter is not supported')
+  }
+}
+
 function fails(frontmatter, elem, condition) {
   if (!frontmatter.data[elem]) {
     return true
@@ -47510,16 +47519,23 @@ function check(file) {
   })
 
   let frontmatter
-  if (file.content.startsWith('+++')) {
-    frontmatter = gray_matter(file.content, {
-      language: 'toml',
-      delims: '+++',
-      engines: {
-        toml: toml.parse.bind(toml)
-      }
-    })
-  } else {
-    frontmatter = gray_matter(file.content)
+  try {
+    if (file.content.startsWith('+++')) {
+      frontmatter = gray_matter(file.content, {
+        language: 'toml',
+        delims: '+++',
+        engines
+      })
+    } else {
+      frontmatter = gray_matter(file.content, { engines })
+    }
+  } catch (error) {
+    // Report the file and go on, so one bad file does not hide the others.
+    return {
+      file: file.name,
+      ok: false,
+      parseError: error.message
+    }
   }
 
   if (
@@ -47653,6 +47669,11 @@ function comment(results) {
       })
       str += '\n\n'
     }
+    if (r.parseError) {
+      // The message can quote the file, so it goes to the workflow log only.
+      str +=
+        '\n- :small_red_triangle: The frontmatter could not be read. See the workflow log.\n\n'
+    }
   })
   return str.toString()
 }
@@ -47676,6 +47697,10 @@ async function run() {
     }
     const results = files.map(check).filter((i) => i.file)
     const hasErrors = results.filter((r) => r.errors && r.errors.length > 0)
+    const unreadable = results.filter((r) => r.parseError)
+    for (const r of unreadable) {
+      core_error(`${r.file}: ${r.parseError}`)
+    }
     const message = comment(results)
     if (message && message.length > 0) {
       await octokit.rest.issues.createComment({
@@ -47685,13 +47710,15 @@ async function run() {
       })
     }
 
-    if (hasErrors && hasErrors.length > 0) {
+    if (hasErrors.length > 0) {
       for (const r of hasErrors) {
         const details = r.errors
           .map((e) => `${e.attribute}: ${e.actual} (expected ${e.expected})`)
           .join(', ')
         warning(`${r.file}: ${details}`)
       }
+    }
+    if (hasErrors.length > 0 || unreadable.length > 0) {
       setFailed('Check failed.')
     }
   } catch (error) {
